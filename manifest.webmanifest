@@ -1,0 +1,1 @@
+{"name": "Sagrada Biblia", "short_name": "Biblia", "lang": "es", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#f7f8fb", "theme_color": "#f7f8fb", "icons": [{"src": "icono-180.png", "sizes": "180x180", "type": "image/png"}, {"src": "icono-192.png", "sizes": "192x192", "type": "image/png"}]}

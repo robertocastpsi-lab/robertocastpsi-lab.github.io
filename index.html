@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Biblia</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-180.png"><link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Biblia"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+@font-face{font-family:"EB Garamond";src:url(letra/EBGaramond.ttf);font-weight:400 800;font-display:swap}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#f7f8fb;color:#1b2136;font:17px/1.5 system-ui,sans-serif;padding:24px}
+main{width:100%;max-width:380px;text-align:center}img{width:88px;height:88px;border-radius:20px}h1{font:500 38px/1.1 "EB Garamond",Georgia,serif;margin:18px 0 6px}p{margin:0 0 18px;color:#5d6580}
+input{width:100%;font:inherit;padding:13px 16px;border:1px solid #8b93ab;border-radius:14px;background:#fff;color:inherit;text-align:center}button{width:100%;min-height:50px;margin-top:12px;border:0;border-radius:25px;background:#23408e;color:#fff;font:600 17px system-ui,sans-serif}button:disabled{opacity:.6}
+#mal{color:#a3261c;min-height:1.5em;margin:12px 0 0}#ios{text-align:left;background:#e6ebf8;color:#1b2136;border-radius:14px;padding:14px 16px}[hidden]{display:none}
+@media(prefers-color-scheme:dark){body{background:#0f1424;color:#e9ecf6}p{color:#a9b1c9}input{background:#181f35}button{background:#a9bcff;color:#0f1424}#mal{color:#ffaca3}#ios{background:#1d2742;color:#e9ecf6}}
+</style>
+</head>
+<body>
+<main hidden><img src="icono-180.png" alt=""><h1>Sagrada Biblia</h1><p>Para la familia y amigos</p>
+<p id="ios" hidden><b>En iPhone o iPad:</b> primero toca Compartir y «Agregar a inicio». Luego ábrela desde el ícono y escribe ahí la contraseña, una sola vez.</p>
+<form><input id="k" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Contraseña" aria-label="Contraseña" aria-describedby="mal"><button>Entrar</button><p id="mal" role="alert"></p></form></main>
+<script>
+(()=>{
+const SAL='9OxCZJ35vdoLaIyFB2s+ug==',VUELTAS=600000,G='biblia-acceso',q=s=>document.querySelector(s),de64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const deriva=async t=>{t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(t),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:de64(SAL),iterations:VUELTAS},k,512))};
+/* app.bin = firma (32) + iv (16) + texto cifrado. La firma dice si la contraseña es la buena. Devuelve false si no lo es */
+const abre=async k=>{const r=await fetch('app.bin');if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer());
+ const h=await crypto.subtle.importKey('raw',k.slice(32),{name:'HMAC',hash:'SHA-256'},false,['verify']);if(!await crypto.subtle.verify('HMAC',h,b.slice(0,32),b.slice(32)))return false;
+ const a=await crypto.subtle.importKey('raw',k.slice(0,32),'AES-CBC',false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-CBC',iv:b.slice(32,48)},a,b.slice(48)))};
+const pon=h=>{document.open();document.write(h);document.close()};
+const SIN='No se pudo cargar. Revisa tu conexión a internet e inténtalo otra vez.';
+const pide=m=>{q('main').hidden=false;q('#mal').textContent=m||'';const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;q('#ios').hidden=!ios||navigator.standalone===true};
+q('form').onsubmit=async e=>{e.preventDefault();const b=q('button');if(!q('#k').value.trim())return;b.disabled=true;b.textContent='Abriendo…';q('#mal').textContent='';
+ try{const k=await deriva(q('#k').value),h=await abre(k);if(h){localStorage.setItem(G,btoa(String.fromCharCode(...k)));pon(h);return}q('#mal').textContent='Esa no es la contraseña. Revísala e inténtalo otra vez.'}catch(x){q('#mal').textContent=SIN}
+ b.disabled=false;b.textContent='Entrar'};
+(async()=>{const g=localStorage.getItem(G);if(!g)return pide();try{const h=await abre(de64(g));if(h)pon(h);else{localStorage.removeItem(G);pide('La contraseña cambió. Escribe la nueva.')}}catch(x){pide(SIN)}})();
+})();
+</script>
+</body>
+</html>
